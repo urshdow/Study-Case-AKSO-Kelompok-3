@@ -1,0 +1,41 @@
+{
+  "waktu": "2026-12-08T13:25:08",
+  "sidik": "9b065bca94ec",
+  "hipotesis": {
+    "W1-V2": {
+      "prediksi": "lebih cepat",
+      "speedup_4_worker": 3.0,
+      "alasan": "W1 bersifat I/O-bound; saat satu thread menunggu latensi HTTP, thread lain melepas GIL dan langsung mengirim request berikutnya secara konkuren."
+    },
+    "W1-V3": {
+      "prediksi": "lebih cepat",
+      "speedup_4_worker": 2.5,
+      "alasan": "Berjalan paralel di 4 process untuk menangani latensi I/O, namun speedup sedikit lebih rendah dari V2/V4 akibat overhead pembuatan process dan IPC."
+    },
+    "W1-V4": {
+      "prediksi": "lebih cepat",
+      "speedup_4_worker": 3.5,
+      "alasan": "Event loop single-thread menangani operasi I/O asinkron secara non-blocking tanpa overhead context switching thread maupun pembuatan process."
+    },
+    "W2-V2": {
+      "prediksi": "lebih lambat",
+      "speedup_4_worker": 0.9,
+      "alasan": "W2 bersifat CPU-bound (loop Python murni) sehingga terhambat GIL (hanya 1 thread aktif per waktu) ditambah overhead manajemen thread."
+    },
+    "W2-V3": {
+      "prediksi": "lebih cepat",
+      "speedup_4_worker": 3.0,
+      "alasan": "Setiap process memiliki interpreter dan GIL terpisah, sehingga komputasi citra berjalan paralel sejati di beberapa core CPU."
+    },
+    "W2-V4a": {
+      "prediksi": "sama",
+      "speedup_4_worker": 1.0,
+      "alasan": "Coroutine biasa pada W2 tidak memiliki operasi await I/O sehingga komputasi CPU memblokir event loop dan berjalan sekuensial seperti V1."
+    },
+    "W2-V4b": {
+      "prediksi": "lebih cepat",
+      "speedup_4_worker": 3.0,
+      "alasan": "Komputasi berat dilempar via run_in_executor ke ProcessPoolExecutor sehingga terbebas dari GIL dan berjalan paralel multi-core tanpa memblokir event loop."
+    }
+  }
+}
